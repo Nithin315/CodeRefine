@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeRefine | Sign Up</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-white flex items-center justify-center relative overflow-hidden">
+
+  <!-- Background Glow -->
+  <div class="absolute w-[500px] h-[500px] bg-cyan-400/20 rounded-full blur-3xl -top-32 -left-32"></div>
+  <div class="absolute w-[500px] h-[500px] bg-blue-400/20 rounded-full blur-3xl -bottom-32 -right-32"></div>
+
+  <div class="relative w-full max-w-5xl p-8">
+
+    <!-- Header -->
+    <div class="text-center mb-10">
+      <h1 class="text-4xl font-extrabold">
+        Join
+        <span class="bg-gradient-to-r from-cyan-500 via-blue-500 to-yellow-400 bg-clip-text text-transparent">
+          CodeRefine
+        </span>
+      </h1>
+      <p class="text-gray-500 mt-3">
+        AI That Reviews & Refactors Your Code Instantly
+      </p>
+    </div>
+
+    <!-- Card -->
+    <div class="bg-white rounded-2xl shadow-2xl border border-gray-100 p-10 relative">
+
+      <!-- Gradient Top Border -->
+      <div
+        class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-400 via-blue-500 to-yellow-400 rounded-t-2xl">
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-10">
+
+        <!-- LEFT SIDE — EMAIL SIGNUP -->
+        <div>
+          <h2 class="text-xl font-semibold mb-6">Create Account</h2>
+
+          <form class="space-y-5" onsubmit="event.preventDefault(); emailSignup();">
+
+            <div>
+              <label class="block text-sm font-medium text-gray-600 mb-1">Name</label>
+              <input id="signupName" type="text"
+                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-200 outline-none transition"
+                placeholder="Your Name" required />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-600 mb-1">Email</label>
+              <input id="signupEmail" type="email"
+                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-200 outline-none transition"
+                placeholder="you@example.com" required />
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-600 mb-1">Password</label>
+              <input id="signupPassword" type="password"
+                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-200 outline-none transition"
+                placeholder="••••••••" required />
+            </div>
+
+            <button type="submit"
+              class="w-full py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-cyan-500 via-blue-500 to-yellow-400 hover:opacity-90 transition shadow-md">
+              Sign Up
+            </button>
+
+            <!-- Status -->
+            <div id="status" class="text-sm mt-4 text-center"></div>
+
+          </form>
+        </div>
+
+        <!-- RIGHT SIDE — OAUTH -->
+        <div class="flex flex-col justify-center">
+          <h2 class="text-xl font-semibold mb-6">Or continue with</h2>
+
+          <div class="space-y-4">
+
+            <!-- Google -->
+            <button type="button" onclick="googleAuth()"
+              class="w-full flex items-center justify-center gap-3 py-3 rounded-xl border border-gray-200 hover:border-red-400 hover:shadow-md transition">
+              <img src="https://www.svgrepo.com/show/475656/google-color.svg" class="w-5 h-5" />
+              Continue with Google
+            </button>
+
+            <!-- GitHub -->
+            <button type="button" onclick="githubAuth()"
+              class="w-full flex items-center justify-center gap-3 py-3 rounded-xl border border-gray-200 hover:border-gray-800 hover:shadow-md transition">
+              <img src="https://www.svgrepo.com/show/512317/github-142.svg" class="w-5 h-5" />
+              Continue with GitHub
+            </button>
+
+            <!-- MetaMask -->
+            <button type="button" onclick="metamaskAuth()"
+              class="w-full flex items-center justify-center gap-3 py-3 rounded-xl border border-gray-200 hover:border-yellow-400 hover:shadow-md transition">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/3/36/MetaMask_Fox.svg" class="w-5 h-5" />
+              Continue with MetaMask
+            </button>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Logic -->
+  <script src="auth.js"></script>
+
+</body>
+
+</html>

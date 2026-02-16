@@ -1,0 +1,14 @@
+/home/nithin/hackathon-genai/TestApp/bin/Debug/net8.0/TestApp
+/home/nithin/hackathon-genai/TestApp/bin/Debug/net8.0/TestApp.deps.json
+/home/nithin/hackathon-genai/TestApp/bin/Debug/net8.0/TestApp.runtimeconfig.json
+/home/nithin/hackathon-genai/TestApp/bin/Debug/net8.0/TestApp.dll
+/home/nithin/hackathon-genai/TestApp/bin/Debug/net8.0/TestApp.pdb
+/home/nithin/hackathon-genai/TestApp/obj/Debug/net8.0/TestApp.GeneratedMSBuildEditorConfig.editorconfig
+/home/nithin/hackathon-genai/TestApp/obj/Debug/net8.0/TestApp.AssemblyInfoInputs.cache
+/home/nithin/hackathon-genai/TestApp/obj/Debug/net8.0/TestApp.AssemblyInfo.cs
+/home/nithin/hackathon-genai/TestApp/obj/Debug/net8.0/TestApp.csproj.CoreCompileInputs.cache
+/home/nithin/hackathon-genai/TestApp/obj/Debug/net8.0/TestApp.dll
+/home/nithin/hackathon-genai/TestApp/obj/Debug/net8.0/refint/TestApp.dll
+/home/nithin/hackathon-genai/TestApp/obj/Debug/net8.0/TestApp.pdb
+/home/nithin/hackathon-genai/TestApp/obj/Debug/net8.0/TestApp.genruntimeconfig.cache
+/home/nithin/hackathon-genai/TestApp/obj/Debug/net8.0/ref/TestApp.dll

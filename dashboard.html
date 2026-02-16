@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeRefine Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+
+  <style>
+    #originalEditor,
+    #rewrittenEditor {
+      height: 550px;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- ================= NAVBAR ================= -->
+  <nav
+    class="bg-gradient-to-r from-cyan-500 via-blue-600 to-yellow-400 px-8 py-4 flex justify-between items-center shadow-lg">
+
+    <a href="index.html" class="text-white text-2xl font-extrabold hover:opacity-80 transition">
+      CodeRefine
+    </a>
+
+    <div class="flex items-center gap-6 text-white">
+
+      <div id="githubStatus" class="flex items-center gap-2"></div>
+      <div id="walletStatus" class="flex items-center gap-2"></div>
+      <div id="profileSection"></div>
+
+    </div>
+  </nav>
+
+  <!-- ================= MAIN ================= -->
+  <div class="p-8 space-y-8">
+
+    <!-- Repo Controls -->
+    <div class="bg-white p-6 rounded-2xl shadow">
+      <div class="flex gap-4 flex-wrap">
+
+        <input id="repo" class="flex-1 px-4 py-3 rounded-xl border" placeholder="GitHub Repo URL">
+
+        <button onclick="pullFiles()"
+          class="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-xl">
+          Pull Files
+        </button>
+
+        <select id="language" class="px-4 py-3 border rounded-xl">
+          <option value="python">Python</option>
+          <option value="javascript">JavaScript</option>
+          <option value="typescript">TypeScript</option>
+          <option value="java">Java</option>
+          <option value="cpp">C++</option>
+          <option value="c">C</option>
+          <option value="csharp">C#</option>
+          <option value="go">Go</option>
+          <option value="rust">Rust</option>
+          <option value="php">PHP</option>
+          <option value="swift">Swift</option>
+          <option value="kotlin">Kotlin</option>
+          <option value="ruby">Ruby</option>
+          <option value="scala">Scala</option>
+          <option value="sql">SQL</option>
+          <option value="html">HTML</option>
+          <option value="css">CSS</option>
+        </select>
+
+        <select id="fileList" class="px-4 py-3 border rounded-xl"></select>
+
+        <button onclick="loadFile()" class="px-6 py-3 bg-black text-white rounded-xl">
+          Load File
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Editors -->
+    <div class="grid grid-cols-2 gap-6">
+
+      <div class="bg-white p-4 rounded-2xl shadow">
+        <h2 class="font-semibold mb-4">Original Code</h2>
+        <div id="originalEditor"></div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl shadow">
+        <h2 class="font-semibold mb-4">Optimized Code</h2>
+        <div id="rewrittenEditor"></div>
+      </div>
+
+    </div>
+
+    <!-- AI Actions -->
+    <div class="flex gap-4">
+      <button onclick="review()" class="px-6 py-3 bg-yellow-400 rounded-xl font-semibold">
+        Detect Issues
+      </button>
+
+      <button onclick="rewrite()" class="px-6 py-3 bg-blue-600 text-white rounded-xl">
+        Optimize Code
+      </button>
+
+      <button onclick="push()" class="px-6 py-3 bg-green-600 text-white rounded-xl">
+        Push to GitHub
+      </button>
+    </div>
+
+    <!-- Bug Report -->
+    <div class="bg-white p-6 rounded-2xl shadow border border-yellow-300">
+      <h2 class="text-yellow-600 font-semibold mb-4">
+        AI Review & Explanation
+      </h2>
+      <div id="bugReport" class="bg-yellow-50 p-4 rounded-xl whitespace-pre-wrap"></div>
+
+    </div>
+
+    <!-- Integrity -->
+    <div class="flex justify-center">
+      <button onclick="toggleIntegrityPanel()"
+        class="px-8 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-2xl shadow-lg text-lg font-semibold">
+        🔐 Generate Verifiable Code Integrity Record
+      </button>
+    </div>
+
+    <div id="integrityPanel" class="hidden bg-white p-6 rounded-2xl shadow border border-purple-300">
+      <pre class="bg-gray-100 p-4 rounded-xl text-sm whitespace-pre-wrap">
+SHA-256 Hash is generated from:
+original_code + optimized_code + timestamp
+
+Even one character change → completely new hash.
+
+Metadata stored:
+transaction_id
+hash_value
+timestamp
+model_used
+developer_id
+
+Immutable.
+Tamper-proof.
+Enterprise-grade compliance ready.
+      </pre>
+    </div>
+
+  </div>
+
+  <!-- ================= SCRIPT ================= -->
+  <script>
+    const backend = "http://127.0.0.1:8000";
+
+    const githubStatus = document.getElementById("githubStatus");
+    const walletStatus = document.getElementById("walletStatus");
+    const profileSection = document.getElementById("profileSection");
+
+    let originalEditor, rewrittenEditor;
+
+    /* ================= MONACO ================= */
+    require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs' } });
+
+    require(["vs/editor/editor.main"], function () {
+
+      originalEditor = monaco.editor.create(
+        document.getElementById('originalEditor'),
+        { value: "", language: "python", theme: "vs-dark", automaticLayout: true }
+      );
+
+      rewrittenEditor = monaco.editor.create(
+        document.getElementById('rewrittenEditor'),
+        { value: "", language: "python", theme: "vs-dark", automaticLayout: true }
+      );
+    });
+
+    /* ================= LOAD USER STATUS ================= */
+    window.onload = () => {
+
+      const params = new URLSearchParams(window.location.search);
+
+      if (params.get("github")) {
+        localStorage.setItem("githubUser", params.get("github"));
+        window.history.replaceState({}, document.title, "dashboard.html");
+      }
+
+      const user = localStorage.getItem("userEmail");
+      const wallet = localStorage.getItem("walletAddress");
+      const github = localStorage.getItem("githubUser");
+
+      // Avatar
+      if (user) {
+        profileSection.innerHTML =
+          `<div class="w-10 h-10 bg-white text-blue-600 font-bold rounded-full flex items-center justify-center shadow">
+            ${user.charAt(0).toUpperCase()}
+          </div>`;
+      } else {
+        profileSection.innerHTML =
+          `<a href="login.html" class="bg-white text-blue-600 px-4 py-2 rounded-xl">
+            Login
+          </a>`;
+      }
+
+      // Wallet
+      if (wallet) {
+        walletStatus.innerHTML =
+          `<div class="flex items-center gap-2">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/3/36/MetaMask_Fox.svg" width="24">
+            ${wallet.slice(0, 6)}...${wallet.slice(-4)}
+          </div>`;
+      } else {
+        walletStatus.innerHTML =
+          `<button onclick="metamaskAuth()" class="flex items-center gap-2">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/3/36/MetaMask_Fox.svg" width="24">
+            Connect
+          </button>`;
+      }
+
+      // GitHub
+      if (github) {
+        githubStatus.innerHTML =
+          `<div class="flex items-center gap-2 font-semibold">
+            <img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" width="24">
+            ${github}
+          </div>`;
+      } else {
+        githubStatus.innerHTML =
+          `<button onclick="githubAuth()" class="flex items-center gap-2">
+            <img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" width="24">
+            Connect
+          </button>`;
+      }
+    };
+
+    /* ================= AUTH ================= */
+    function githubAuth() {
+      window.location.href = backend + "/auth/github/login";
+    }
+
+    async function metamaskAuth() {
+      if (!window.ethereum) return alert("Install MetaMask");
+
+      try {
+        const accounts = await window.ethereum.request({
+          method: "eth_requestAccounts"
+        });
+
+        localStorage.setItem("walletAddress", accounts[0]);
+        location.reload();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function toggleIntegrityPanel() {
+      const originalCode = originalEditor.getValue();
+      const rewrittenCode = rewrittenEditor.getValue();
+
+      // Make sure MetaMask is connected
+      if (!window.ethereum) return alert("Install MetaMask and connect your wallet");
+
+      const provider = new ethers.providers.Web3Provider(window.ethereum);
+      const signer = provider.getSigner();
+
+      const contractAddress = "0x75040aa98fe63579d61d46E35449d9ad76064449"; // update this
+      const abi = [
+        {
+          "type": "function",
+          "name": "storeCode",
+          "inputs": [
+            { "name": "repository", "type": "string" },
+            { "name": "filePath", "type": "string" },
+            { "name": "codeHash", "type": "bytes32" }
+          ],
+          "outputs": [],
+          "stateMutability": "nonpayable"
+        },
+        {
+          "type": "function",
+          "name": "getRecord",
+          "inputs": [
+            { "name": "developer", "type": "address" },
+            { "name": "repository", "type": "string" },
+            { "name": "filePath", "type": "string" },
+            { "name": "codeHash", "type": "bytes32" }
+          ],
+          "outputs": [
+            {
+              "components": [
+                { "name": "developer", "type": "address" },
+                { "name": "repository", "type": "string" },
+                { "name": "filePath", "type": "string" },
+                { "name": "codeHash", "type": "bytes32" },
+                { "name": "timestamp", "type": "uint256" }
+              ],
+              "name": "",
+              "type": "tuple"
+            }
+          ],
+          "stateMutability": "view"
+        }
+      ];
+
+      const contract = new ethers.Contract(contractAddress, abi, signer);
+
+      // Generate SHA-256 hash of combined code + timestamp
+      const hash = ethers.utils.solidityKeccak256(
+        ["string", "string", "uint256"],
+        [originalCode, rewrittenCode, Date.now()]
+      );
+
+      // Get repository and filePath from your UI inputs
+      const repository = document.getElementById("repo").value;
+      const filePath = document.getElementById("fileList").value;
+
+      if (!repository || !filePath) {
+        return alert("Please select a repository and file");
+      }
+
+      try {
+        const tx = await contract.storeCode(repository, filePath, hash);
+        await tx.wait();
+        alert("✅ Code integrity record stored on blockchain!");
+      } catch (err) {
+        console.error(err);
+        alert("Transaction failed: " + err.message);
+      }
+    }
+
+
+    /* ================= BACKEND ================= */
+
+    async function review() {
+
+      bugReport.innerHTML = "Analyzing...";
+
+      const res = await fetch(backend + "/review", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: originalEditor.getValue(),
+          language: language.value
+        })
+      });
+
+      const data = await res.json();
+
+      if (!data.review) {
+        bugReport.innerHTML = "Error generating review.";
+        return;
+      }
+
+      // Convert markdown headers ### into styled HTML
+      let formatted = data.review
+        .replace(/### 🔴 Critical Issues/g,
+          '<h3 class="text-red-600 font-bold text-lg mt-4">🔴 Critical Issues</h3>')
+        .replace(/### 🟠 High Priority/g,
+          '<h3 class="text-orange-500 font-bold text-lg mt-4">🟠 High Priority</h3>')
+        .replace(/### 🟡 Medium Priority/g,
+          '<h3 class="text-yellow-600 font-bold text-lg mt-4">🟡 Medium Priority</h3>')
+        .replace(/### 🟢 Low Priority/g,
+          '<h3 class="text-green-600 font-bold text-lg mt-4">🟢 Low Priority</h3>')
+        .replace(/\n/g, "<br>");
+
+      bugReport.innerHTML = formatted;
+    }
+
+
+    async function rewrite() {
+      rewrittenEditor.setValue("Optimizing...");
+
+      const res = await fetch(backend + "/rewrite", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: originalEditor.getValue(),
+          language: language.value
+        })
+      });
+
+      const data = await res.json();
+      rewrittenEditor.setValue(data.rewritten || "Error");
+    }
+
+    async function push() {
+      const res = await fetch(backend + "/github-push", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          repo_url: repo.value,
+          file_path: fileList.value,
+          new_code: rewrittenEditor.getValue(),
+          commit_message: "Updated by CodeRefine AI 🚀"
+        })
+      });
+
+      const data = await res.json();
+      alert(data.status || "Push failed");
+    }
+    /* ================= GITHUB FILES ================= */
+
+    async function pullFiles() {
+      const res = await fetch(backend + "/github-files", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          repo_url: repo.value
+        })
+      });
+
+      const data = await res.json();
+
+      if (data.error) {
+        alert(data.error);
+        return;
+      }
+
+      fileList.innerHTML = "";
+
+      data.files.forEach(file => {
+        const option = document.createElement("option");
+        option.value = file;
+        option.textContent = file;
+        fileList.appendChild(option);
+      });
+    }
+
+
+    /* ================= LOAD FILE ================= */
+
+    async function loadFile() {
+      const res = await fetch(backend + "/github-file-content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          repo_url: repo.value,
+          file_path: fileList.value
+        })
+      });
+
+      const data = await res.json();
+
+      if (data.error) {
+        alert(data.error);
+        return;
+      }
+
+      originalEditor.setValue(data.content);
+    }
+
+
+  </script>
+  <script type="module" src="blockchain.js"></script>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
