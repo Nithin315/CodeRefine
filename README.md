@@ -1,8 +1,8 @@
-### CodeRefine 
+# CodeRefine 
 
 CodeRefine is an AI-powered code review and optimization platform that combines Generative AI, blockchain-based code integrity verification, and a real-time dashboard to help developers write better, safer, and verifiable code.
 
-🔹 Features
+## 🔹 Features
 
 AI Code Review & Optimization
 
@@ -32,7 +32,7 @@ Multi-language Support
 
 Python, JavaScript, TypeScript, Java, C/C++, Go, Rust, PHP, and more.
 
-🔹 Tech Stack
+## 🔹 Tech Stack
 
 Frontend: HTML, Tailwind CSS, Monaco Editor, JavaScript
 
@@ -44,7 +44,7 @@ AI: Hugging Face APIs (Code Review & Rewrite)
 
 Deployment Tools: Vercel/Netlify optional for frontend hosting
 
-🔹 Getting Started (Local)
+## 🔹 Getting Started (Local)
 1. Clone the repository
 git clone https://github.com/Nithin315/CodeRefine.git
 cd CodeRefine
@@ -75,7 +75,7 @@ Deploy CodeIntegrityRegistry.sol to Sepolia testnet using Foundry.
 
 Update the contractAddress in dashboard.html/blockchain.js with the deployed contract address.
 
-🔹 Usage
+## 🔹 Usage
 
 Enter GitHub repository URL and pull code files.
 
@@ -89,7 +89,7 @@ Click Generate Verifiable Code Integrity Record to store the hash on Sepolia blo
 
 Push optimized code back to GitHub.
 
-🔹 Folder Structure
+## 🔹 Folder Structure
 CodeRefine/
 ├─ codeREfine/          # Solidity smart contracts
 ├─ dashboard.html        # Main dashboard UI
@@ -106,7 +106,7 @@ CodeRefine/
 ├─ package.json          # Node dependencies
 └─ README.md             # Project documentation
 
-🔹 Notes
+## 🔹 Notes
 
 The blockchain integration runs on Sepolia testnet for hackathon demonstration.
 
@@ -114,6 +114,6 @@ Ensure MetaMask is installed and connected to Sepolia for transactions.
 
 AI code analysis uses Hugging Face APIs; an API key may be required.
 
-🔹 License
+## 🔹 License
 
 MIT License © Nithin Pulapa
