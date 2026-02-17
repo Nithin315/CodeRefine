@@ -40,7 +40,7 @@ Backend: Python, FastAPI
 
 Blockchain: Solidity, Foundry (deploys to Sepolia testnet)
 
-AI: Hugging Face APIs (Code Review & Rewrite)
+AI: Groq Llama 3.3 70B (Code Review & Rewrite)
 
 Deployment Tools: Vercel/Netlify optional for frontend hosting
 
@@ -90,6 +90,7 @@ Click Generate Verifiable Code Integrity Record to store the hash on Sepolia blo
 Push optimized code back to GitHub.
 
 ## 🔹 Folder Structure
+```
 CodeRefine/
 ├─ codeREfine/          # Solidity smart contracts
 ├─ dashboard.html        # Main dashboard UI
@@ -105,14 +106,14 @@ CodeRefine/
 ├─ venv/                 # Python virtual environment
 ├─ package.json          # Node dependencies
 └─ README.md             # Project documentation
-
+```
 ## 🔹 Notes
 
 The blockchain integration runs on Sepolia testnet for hackathon demonstration.
 
 Ensure MetaMask is installed and connected to Sepolia for transactions.
 
-AI code analysis uses Hugging Face APIs; an API key may be required.
+AI code analysis uses Groq Llama 3.3 70B APIs; an API key may be required.
 
 ## 🔹 License
 
